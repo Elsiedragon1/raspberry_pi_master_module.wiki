@@ -10,7 +10,7 @@ Serial setup involves changing some settings to get access to the superior hardw
 
 - [Configure UART](https://spellfoundry.com/2016/05/29/configuring-gpio-serial-port-raspbian-jessie-including-pi-3-4/)
 
-The important thing here is to enable the serial in `raspi-config`, not enabling the serial login script, but just the serial port. Then disable the bluetooth by changing `sudo nano /boot/config.txt` by adding `dtoverlay=pi3-miniuart-bt` at the bottom.
+The important thing here is to enable the serial in `raspi-config`, not enabling the serial login script, but just the serial port. Then disable the bluetooth by changing `sudo nano /boot/config.txt` by adding `dtoverlay=pi3-miniuart-bt`(RPi3) / `dtoverlay=miniuart-bt` (RPi4) at the bottom.
 
 `/dev/serial0` should now point to `/ttyAMA0` (Check with `ls -l /dev`)
 
@@ -46,3 +46,28 @@ The downside is that this most likely limits transmission to 9600 Baud, but even
 > More investigation needed!
 
 The signal I am getting is still pretty noisey, so I am continuing to investigate.
+
+## Serial
+To get around the latency in GPIO switching I have an arduino as a controller, which is seperately communicating with the RPI over serial. There is a waveshare dongle that looks like we might be able to use the RPi as master as it uses hardware switching but more investigation will be required.
+
+## Node
+In an attempt to get the RS485 bus up to 115200 baud, I have removed the RPi from the system and instead an arduino is acting as the Modbus Controller. The arduino is then communicating with the RPi over serial.
+
+### Installing Node
+- Download the Binaries from nodejs.org/en/Download
+- For the RPi4  the ARMv8 binaries are required
+- Extract the archive open a terminal and cd into the folder
+- "sudo cp -R * /usr/local/"
+- "node -v" and "npm -v" should return version numbers
+
+### Installing the server
+- cd into the node directory of the repo
+- "npm install"
+
+### Running the server
+- "node app.js"
+- ~~Then open chromium and point it to localhost:8000~~
+- Chromium will autostart when the script is run
+
+However the server is currently starting automatically. There is a config in the .config/autostart directory that runs the app.js file.
+
